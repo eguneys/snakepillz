@@ -1,4 +1,4 @@
-import { Application, Container } from 'pixi.js'
+import { Application, Container, TextureStyle } from 'pixi.js'
 import './style.css'
 import { CameraFixedResolution } from './camera'
 import { Play } from './play'
@@ -16,12 +16,16 @@ async function app(el: HTMLElement) {
     resolution: window.devicePixelRatio,
     roundPixels: false,
     premultipliedAlpha: true,
-    backgroundAlpha: 0
+    backgroundAlpha: 0,
+    antialias: false
+
   })
+
+  TextureStyle.defaultOptions.scaleMode = 'nearest'
 
   el.appendChild(app.canvas)
 
-  let camera = new CameraFixedResolution(app, 1920, 1080)
+  let camera = new CameraFixedResolution(app, 320, 180)
 
   app.stage.addChild(camera.world)
   play.camera = camera
@@ -48,6 +52,8 @@ async function app(el: HTMLElement) {
 
   const container = new Container()
   camera.world.addChild(container)
+
+  await play._load()
 
   await play._init()
 
