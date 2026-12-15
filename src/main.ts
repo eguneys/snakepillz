@@ -2,6 +2,7 @@ import { Application, Container, TextureStyle } from 'pixi.js'
 import './style.css'
 import { CameraFixedResolution } from './camera'
 import { Play } from './play'
+import { SpriteSheetShapes } from './spritesheet'
 
 async function app(el: HTMLElement) {
 
@@ -53,6 +54,7 @@ async function app(el: HTMLElement) {
   const container = new Container()
   camera.world.addChild(container)
 
+  await SpriteSheetShapes.Instance._load()
   await play._load()
 
   await play._init()

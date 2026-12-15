@@ -2,6 +2,7 @@ import { Assets, Color, Container, Graphics, Point, Rectangle, Sprite } from "pi
 import type { CameraFixedResolution } from "./camera"
 import "pixi.js/math-extras"
 import type { Box } from "./collision"
+import { SpriteSheetShapes } from "./spritesheet"
 
 class Blob {
 
@@ -130,10 +131,10 @@ class ShapeCellOnShelf {
 
         this.container = new Container()
 
-        let g = new Graphics().rect(0, 0, 100, 100).fill({ color: 'hsl(338, 7%, 30%)' })
+        let g = new Graphics().rect(0, 0, 40, 40).fill({ color: 'hsl(338, 7%, 30%)' })
         this.container.addChild(g)
 
-        this.container.pivot = new Point(50, 50)
+        this.container.pivot = new Point(20, 20)
     }
 }
 
@@ -144,10 +145,10 @@ class ShapeCellOnDrag {
 
         this.container = new Container()
 
-        let g = new Graphics().rect(0, 0, 100, 100).fill({ color: 'hsl(138, 7%, 30%)' })
+        let g = new Graphics().rect(0, 0, 40, 40).fill({ color: 'hsl(138, 7%, 30%)' })
         this.container.addChild(g)
 
-        this.container.pivot = new Point(50, 50)
+        this.container.pivot = new Point(20, 20)
     }
 }
 
@@ -171,10 +172,15 @@ export class ShapeOnDrag {
                     cell.container.x = i * 103
                     cell.container.y = j * 103
 
-                    this.container.addChild(cell.container)
+                    //this.container.addChild(cell.container)
                 }
             }
         }
+
+
+        let s = new Sprite(SpriteSheetShapes.Instance.shapes1.textures[this.shape.grid.texture_name])
+        s.scale = 0.27
+        this.container.addChild(s)
     }
 }
 
@@ -195,12 +201,12 @@ export class ShapeOnShelf {
                 if (this.grid.grid[i][j] === 1) {
                     let cell = new ShapeCellOnShelf()
                     await cell._init()
-                    cell.container.x = i * 103
-                    cell.container.y = j * 103
+                    cell.container.x = i * 3
+                    cell.container.y = j * 3
                     w = Math.max(w, cell.container.x + cell.container.width)
                     h = Math.max(h, cell.container.y + cell.container.height)
 
-                    this.container.addChild(cell.container)
+                    //this.container.addChild(cell.container)
                 }
             }
         }
@@ -209,6 +215,11 @@ export class ShapeOnShelf {
         await hb._init()
         this.container.addChild(hb.container)
         this.hitbox = hb
+
+        let s = new Sprite(SpriteSheetShapes.Instance.shapes1.textures[this.grid.texture_name])
+        s.scale = 0.27
+        this.container.addChild(s)
+        s.eventMode = 'none'
     }
 
 
@@ -227,45 +238,45 @@ export class ShapeOnShelf {
 
 class ShapeGrid {
 
-    static getZ = () => new ShapeGrid([
+    static getZ = () => new ShapeGrid('shape_0', [
         [1, 0, 0, 0],
         [1, 1, 0, 0],
         [0, 1, 0, 0],
         [0, 0, 0, 0],
     ])
-    static getI = () => new ShapeGrid([
+    static getI = () => new ShapeGrid('shape_3', [
         [1, 0, 0, 0],
         [1, 0, 0, 0],
         [1, 0, 0, 0],
         [1, 0, 0, 0],
     ])
 
-    static getO = () => new ShapeGrid([
+    static getO = () => new ShapeGrid('shape_0', [
         [1, 1, 0, 0],
         [1, 1, 0, 0],
         [0, 0, 0, 0],
         [0, 0, 0, 0],
     ])
-    static getL = () => new ShapeGrid([
+    static getL = () => new ShapeGrid('shape_1', [
         [1, 0, 0, 0],
         [1, 0, 0, 0],
         [1, 1, 0, 0],
         [0, 0, 0, 0],
     ])
-    static getE = () => new ShapeGrid([
+    static getE = () => new ShapeGrid('shape_2', [
         [1, 0, 0, 0],
         [0, 1, 0, 0],
         [0, 0, 1, 0],
         [0, 0, 0, 0],
     ])
-    static getC = () => new ShapeGrid([
+    static getC = () => new ShapeGrid('shape_3', [
         [1, 0, 0, 0],
         [1, 1, 0, 0],
         [0, 0, 0, 0],
         [0, 0, 0, 0],
     ])
 
-    constructor(readonly grid: number[][]) { }
+    constructor(readonly texture_name: string, readonly grid: number[][]) { }
 }
 
 export class Shelf {
@@ -293,7 +304,7 @@ export class Shelf {
             let aa = new ShapeOnShelf(g)
             await aa._init()
             aa.container.y = y
-            y += aa.container.height + 30
+            y += aa.container.height + 5
             this.container.addChild(aa.container)
 
             aa.hitbox.container.eventMode = 'dynamic'
@@ -413,8 +424,8 @@ export class Play {
         this.shelf = new Shelf(on_begin_drag)
         await this.shelf._init()
 
-        this.shelf.container.x = 1450
-        this.shelf.container.y = 80
+        this.shelf.container.x = 250
+        this.shelf.container.y = 20
 
         this.container.addChild(this.shelf.container)
 
